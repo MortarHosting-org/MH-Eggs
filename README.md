@@ -1,11 +1,11 @@
-# BrickHosting.org Eggs Repository
+# SantosHosting.net Eggs Repository
 
-These are the eggs used by BrickHosting.org.
+These are the eggs used by SantosHosting.net.
 
 Base source:
 https://eggs.pterodactyl.io/
 
-Each egg includes fixes and tuning for the BrickHosting stack.
+Each egg includes fixes and tuning for the SantosHosting stack.
 
 ---
 
@@ -21,7 +21,7 @@ You use these eggs to:
 
 ## Notes
 
-- Some eggs include BrickHosting edits  
+- Some eggs include SantosHosting edits  
 - Some eggs match upstream builds  
 - Review variables before deploy  
 
@@ -48,7 +48,7 @@ Always verify limits and environment values before production use.
 Upstream eggs:
 https://eggs.pterodactyl.io/
 
-Original authors retain credit. BrickHosting maintains only the edits in this repository.
+Original authors retain credit. SantosHosting maintains only the edits in this repository.
 
 ---
 
