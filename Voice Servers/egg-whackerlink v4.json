@@ -1,0 +1,37 @@
+{
+  "uuid": "d6380051-a3b8-4fea-8096-cb6d9fad6a41",
+  "name": "WhackerLink V4",
+  "description": "WhackerLink V4 radio server running on .NET 8 with support for WhackerLink Bridge, DVM integration, and the DVM vocoder.",
+  "author": "deputyryan32@gmail.com",
+  "config": {
+    "files": {},
+    "startup": {
+      "done": [
+        "listening on port"
+      ],
+      "strip_ansi": false
+    },
+    "stop": {
+      "type": "signal",
+      "value": "SIGINT"
+    }
+  },
+  "scripts": {
+    "installation": {
+      "container": "ghcr.io/ptero-eggs/installers:debian",
+      "entrypoint": "bash",
+      "content": "#!/bin/bash\r\n\r\nset -e\r\n\r\napt-get update\r\napt-get install -y \\\r\n    git \\\r\n    curl \\\r\n    wget \\\r\n    tar \\\r\n    gzip \\\r\n    ca-certificates \\\r\n    build-essential \\\r\n    cmake\r\n\r\n# Install Microsoft .NET repository\r\nwget https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb -O /tmp/packages-microsoft-prod.deb\r\ndpkg -i /tmp/packages-microsoft-prod.deb\r\nrm -f /tmp/packages-microsoft-prod.deb\r\n\r\napt-get update\r\napt-get install -y \\\r\n    dotnet-sdk-8.0 \\\r\n    aspnetcore-runtime-8.0 \\\r\n    dotnet-runtime-8.0\r\n\r\n# Clean previous install files\r\nrm -rf /tmp/whackerlink_v4\r\nrm -rf /tmp/vocoder_temp\r\n\r\n# Clone WhackerLink\r\ngit clone https://github.com/WhackerLink/whackerlink_v4.git /tmp/whackerlink_v4 --recurse-submodules\r\n\r\ncd /tmp/whackerlink_v4\r\n\r\n# Build all WhackerLink components\r\ndotnet build WhackerLinkServer --configuration Linux\r\ndotnet build WhackerLinkBridge --configuration Linux\r\ndotnet build WhackerLink2Dvm --configuration Linux\r\n\r\n# Prepare Pterodactyl server directory\r\nmkdir -p /mnt/server\r\nmkdir -p /mnt/server/configs\r\n\r\n# Copy compiled files\r\ncp -r WhackerLinkServer/bin/Linux/* /mnt/server/\r\ncp -r WhackerLink2Dvm/bin/Linux/* /mnt/server/\r\ncp -r WhackerLinkBridge/bin/Linux/* /mnt/server/\r\n\r\n# Copy configs\r\ncp -r WhackerLinkServer/configs/* /mnt/server/configs/\r\n\r\ncp \\\r\n    WhackerLink2Dvm/configs/config.example.yml \\\r\n    /mnt/server/configs/whackerlinkdvm-config.yml\r\n\r\ncp \\\r\n    WhackerLinkBridge/configs/config.example.yml \\\r\n    /mnt/server/configs/whackerlinkbridge-config.yml\r\n\r\n# Create main config.yml if one does not already exist\r\nif [ ! -f /mnt/server/configs/config.yml ]; then\r\n    cp \\\r\n        /mnt/server/configs/config.example.yml \\\r\n        /mnt/server/configs/config.yml\r\nfi\r\n\r\n# Install precompiled DVM vocoder\r\nmkdir -p /tmp/vocoder_temp\r\ncd /tmp/vocoder_temp\r\n\r\ncurl -L \\\r\n    https://github.com/DVMProject/dvmvocoder/releases/download/v0.1/libvocoder-v0.1-linux.tar.gz \\\r\n    -o libvocoder-v0.1-linux.tar.gz\r\n\r\ntar -xzf libvocoder-v0.1-linux.tar.gz\r\n\r\ncp libvocoder.so /mnt/server/libvocoder.so\r\n\r\n# Ensure binaries are executable\r\nchmod +x /mnt/server/WhackerLinkServer || true\r\nchmod +x /mnt/server/WhackerLinkBridge || true\r\nchmod +x /mnt/server/WhackerLink2Dvm || true\r\n\r\n# Cleanup\r\nrm -rf /tmp/whackerlink_v4\r\nrm -rf /tmp/vocoder_temp\r\n\r\necho \"WhackerLink V4 installation completed.\""
+    }
+  },
+  "startup_commands": {
+    "Default": "./WhackerLinkServer -c configs/config.yml"
+  },
+  "force_outgoing_ip": false,
+  "separate_port": false,
+  "features": [],
+  "docker_images": {
+    "ghcr.io/parkervcp/yolks:dotnet_8": "ghcr.io/parkervcp/yolks:dotnet_8"
+  },
+  "file_denylist": [],
+  "variables": []
+}

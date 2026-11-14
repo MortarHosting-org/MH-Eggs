@@ -1,11 +1,11 @@
-# SantosHosting.net Eggs Repository
+# MortarHosting.org Eggs Repository
 
-These are the eggs used by SantosHosting.net.
+These are the eggs used by MortarHosting.org.
 
 Base source:
 https://eggs.pterodactyl.io/
 
-Each egg includes fixes and tuning for the SantosHosting stack.
+Each egg includes fixes and tuning for the MortarHosting stack.
 
 ---
 
@@ -21,7 +21,7 @@ You use these eggs to:
 
 ## Notes
 
-- Some eggs include SantosHosting edits  
+- Some eggs include MortarHosting edits  
 - Some eggs match upstream builds  
 - Review variables before deploy  
 
@@ -31,7 +31,7 @@ You use these eggs to:
 
 Tested with:
 
-- Pterodactyl Panel  
+- Calagopus Panel  
 
 ---
 
@@ -48,7 +48,7 @@ Always verify limits and environment values before production use.
 Upstream eggs:
 https://eggs.pterodactyl.io/
 
-Original authors retain credit. SantosHosting maintains only the edits in this repository.
+Original authors retain credit. MortarHosting maintains only the edits in this repository.
 
 ---
 

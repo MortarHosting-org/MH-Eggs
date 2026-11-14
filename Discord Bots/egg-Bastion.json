@@ -1,0 +1,191 @@
+{
+  "uuid": "2a766bf4-bad8-4045-8cd8-7c9600970c5c",
+  "name": "Bastion",
+  "description": "Bastion Discord bot v10.19.0 with Node.js 24 and bundled MongoDB 7.",
+  "author": "parker@parkervcp.com",
+  "config": {
+    "files": {},
+    "startup": {
+      "done": [
+        "Bastion is ready"
+      ],
+      "strip_ansi": false
+    },
+    "stop": {
+      "type": "signal",
+      "value": "SIGINT"
+    }
+  },
+  "scripts": {
+    "installation": {
+      "container": "node:24-bookworm",
+      "entrypoint": "bash",
+      "content": "#!/bin/bash\n# Bastion v10.19.0 Installation Script\n# Server Files: /mnt/server\n\nset -euo pipefail\n\ncd /mnt/server\nmkdir -p /mnt/server\n\napt-get update\napt-get install -y --no-install-recommends ca-certificates curl unzip tar xz-utils build-essential python3 libcurl4 libgssapi-krb5-2 libldap-common libwrap0 libsasl2-2 libsasl2-modules libsasl2-modules-gssapi-mit openssl liblzma5\n\nREINSTALL=false\n\nif [ -d \"/mnt/server/mongodb-data\" ]; then\n    REINSTALL=true\nfi\n\nif [ -f \"/mnt/server/settings.yaml\" ]; then\n    cp /mnt/server/settings.yaml /tmp/bastion_settings.yaml\n    HAS_SETTINGS=true\nelse\n    HAS_SETTINGS=false\nfi\n\necho \"Cleaning previous Bastion application files...\"\nfind /mnt/server -mindepth 1 -maxdepth 1 \\\n    ! -name 'mongodb-data' \\\n    ! -name 'settings.yaml' \\\n    ! -name '.trash' \\\n    -exec rm -rf {} +\n\necho \"Downloading Bastion v10.19.0...\"\ncurl -fsSL \"https://github.com/TheBastionBot/Bastion/archive/refs/tags/v10.19.0.zip\" \\\n    -o /tmp/bastion-v10.19.0.zip\n\nrm -rf /tmp/bastion\nmkdir -p /tmp/bastion\nunzip -q /tmp/bastion-v10.19.0.zip -d /tmp/bastion\ncp -a /tmp/bastion/Bastion-10.19.0/. /mnt/server/\nrm -rf /tmp/bastion /tmp/bastion-v10.19.0.zip\n\necho \"Installing Bastion dependencies...\"\nnpm ci\n\necho \"Building Bastion...\"\nnpm run build\n\nif [ \"${HAS_SETTINGS}\" = \"true\" ]; then\n    mv /tmp/bastion_settings.yaml /mnt/server/settings.yaml\nelse\n    mv /mnt/server/settings.example.yaml /mnt/server/settings.yaml\nfi\n\necho \"Installing MongoDB 7.0.37...\"\nrm -rf /mnt/server/mongodb\nmkdir -p /mnt/server/mongodb\n\ncurl -fsSL \"https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-debian12-7.0.37.tgz\" \\\n    -o /tmp/mongodb-7.0.37.tgz\n\ntar -xzf /tmp/mongodb-7.0.37.tgz -C /tmp\ncp -a /tmp/mongodb-linux-x86_64-debian12-7.0.37/. /mnt/server/mongodb/\nrm -rf /tmp/mongodb-linux-x86_64-debian12-7.0.37 /tmp/mongodb-7.0.37.tgz\n\nmkdir -p /mnt/server/mongodb-data\nmkdir -p /mnt/server/logs\n\ncat > /mnt/server/start.sh <<'STARTSCRIPT'\n#!/bin/bash\nset -euo pipefail\n\ncd /home/container\n\nexport PATH=\"/home/container/mongodb/bin:${PATH}\"\n\necho \"-------------------------------------------------\"\necho \"BastionBot Installation\"\necho \"-------------------------------------------------\"\necho \"MongoDB Version:\"\nmongod --version | head -n 1\necho \"NodeJS Version:\"\nnode --version\necho \"-------------------------------------------------\"\n\nmkdir -p /home/container/mongodb-data /home/container/logs\n\nif pgrep -f \"/home/container/mongodb/bin/mongod\" >/dev/null 2>&1; then\n    echo \"MongoDB is already running.\"\nelse\n    echo \"Starting MongoDB...\"\n    mongod \\\n        --dbpath /home/container/mongodb-data \\\n        --bind_ip 127.0.0.1 \\\n        --port 27017 \\\n        --logpath /home/container/logs/mongodb.log \\\n        --fork\n\n    for i in {1..30}; do\n        if grep -q \"Waiting for connections\" /home/container/logs/mongodb.log 2>/dev/null; then\n            break\n        fi\n        sleep 1\n    done\nfi\n\nexport MONGO_URI=\"${MONGO_URI:-mongodb://127.0.0.1:27017/bastion}\"\n\necho \"-------------------------------------------------\"\necho \"BastionBot starting...\"\necho \"-------------------------------------------------\"\n\nexec ${STARTUP_CMD}\nSTARTSCRIPT\n\nchmod +x /mnt/server/start.sh\n\nrm -f /mnt/server/.env.example /mnt/server/.eslintrc.yml /mnt/server/.gitattributes \\\n    /mnt/server/.gitignore /mnt/server/bastion.cmd /mnt/server/bastion.sh\n\necho \"-----------------------------------------\"\necho \"Bastion v10.19.0 installation completed.\"\necho \"-----------------------------------------\"\n"
+    }
+  },
+  "startup_commands": {
+    "Default": "bash /home/container/start.sh"
+  },
+  "force_outgoing_ip": false,
+  "separate_port": false,
+  "features": [],
+  "docker_images": {
+    "Node.js 24": "ghcr.io/ptero-eggs/yolks:nodejs_24"
+  },
+  "file_denylist": [],
+  "variables": [
+    {
+      "name": "Bot Token",
+      "name_translations": {},
+      "description": "The Bot Token you get from https://discordapp.com/developers/applications/",
+      "description_translations": {},
+      "order": 1,
+      "env_variable": "BOT_TOKEN",
+      "default_value": "GETABOTTOKEN",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:80"
+      ]
+    },
+    {
+      "name": "Bot Client ID",
+      "name_translations": {},
+      "description": "The Bot ID you get from https://discordapp.com/developers/applications/",
+      "description_translations": {},
+      "order": 2,
+      "env_variable": "BOT_ID",
+      "default_value": "BOT_ID",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:32"
+      ]
+    },
+    {
+      "name": "Mongo URL",
+      "name_translations": {},
+      "description": "MongoDB connection string. Leave the default to use the bundled MongoDB 7 server.",
+      "description_translations": {},
+      "order": 3,
+      "env_variable": "MONGO_URI",
+      "default_value": "mongodb://127.0.0.1:27017/bastion",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:128"
+      ]
+    },
+    {
+      "name": "Music Activity",
+      "name_translations": {},
+      "description": "When enabled, Bastion updates the activity to the currently playing track",
+      "description_translations": {},
+      "order": 4,
+      "env_variable": "BASTION_MUSIC_ACTIVITY",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "in:true,false"
+      ]
+    },
+    {
+      "name": "Relay Direct Messages",
+      "name_translations": {},
+      "description": "When enabled, Bastion will relay any direct messages it receives to the owner of the bot application / team.",
+      "description_translations": {},
+      "order": 5,
+      "env_variable": "BASTION_RELAY_DMS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "in:true,false"
+      ]
+    },
+    {
+      "name": "Safe Mode",
+      "name_translations": {},
+      "description": "When enabled, this disables usage of unsafe commands like `exec` and `eval`.",
+      "description_translations": {},
+      "order": 6,
+      "env_variable": "UNSAFE_MODE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "in:true,false"
+      ]
+    },
+    {
+      "name": "Bastion API Port",
+      "name_translations": {},
+      "description": "Port used for Bastion API Server",
+      "description_translations": {},
+      "order": 7,
+      "env_variable": "BASTION_API_PORT",
+      "default_value": "8377",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:10"
+      ]
+    },
+    {
+      "name": "Bastion API Auth",
+      "name_translations": {},
+      "description": "Auth for accessing the Bastion API Server.",
+      "description_translations": {},
+      "order": 8,
+      "env_variable": "BASTION_API_AUTH",
+      "default_value": "BASTION_API_AUTH",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "nullable",
+        "string",
+        "max:128"
+      ]
+    },
+    {
+      "name": "Startup cmd",
+      "name_translations": {},
+      "description": "Use `npm start` to start Bastion. Use `npm run commands` to publish slash commands.",
+      "description_translations": {},
+      "order": 9,
+      "env_variable": "STARTUP_CMD",
+      "default_value": "npm start",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "in:npm start,npm run commands"
+      ]
+    }
+  ]
+}

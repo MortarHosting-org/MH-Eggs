@@ -1,0 +1,159 @@
+{
+  "uuid": "86cb11aa-9b30-4b2c-bbff-e4d6aaa8f5eb",
+  "name": "Zumble FiveM",
+  "description": "Standalone Mumble voice server for FiveM using Zumble with HTTP API and CitizenFX client restriction.",
+  "author": "deputyryan32@gmail.com",
+  "config": {
+    "files": {},
+    "startup": {
+      "done": [
+        ""
+      ],
+      "strip_ansi": false
+    },
+    "stop": {
+      "type": "signal",
+      "value": "SIGINT"
+    }
+  },
+  "scripts": {
+    "installation": {
+      "container": "ghcr.io/parkervcp/installers:debian",
+      "entrypoint": "bash",
+      "content": "#!/bin/bash\r\ncd /mnt/server || exit 1\r\n\r\necho \"Fetching latest Zumble release...\"\r\n\r\nLATEST=$(curl -s https://api.github.com/repos/AvarianKnight/rust-mumble/releases/latest \\\r\n| grep browser_download_url \\\r\n| grep linux-musl.zip\\\" \\\r\n| grep -v sha256 \\\r\n| cut -d '\"' -f 4)\r\n\r\nif [ -z \"$LATEST\" ]; then\r\n  echo \"Failed to fetch latest release.\"\r\n  exit 1\r\nfi\r\n\r\necho \"Downloading: $LATEST\"\r\n\r\ncurl -fL -o zumble.zip \"$LATEST\" || exit 1\r\n\r\necho \"Extracting...\"\r\n\r\napt update -y >/dev/null 2>&1\r\napt install -y unzip >/dev/null 2>&1\r\n\r\nunzip -o zumble.zip || exit 1\r\n\r\nchmod +x rust-mumble\r\n\r\nrm -f zumble.zip\r\n\r\necho \"Zumble installed.\""
+    }
+  },
+  "startup_commands": {
+    "Default": "if [ \"${ENABLE_TLS}\" = \"true\" ]; then ./rust-mumble --listen ${LISTEN} --http-listen ${HTTP_LISTEN} --http-user ${HTTP_USER} --http-password ${HTTP_PASSWORD} --cert ${CERT} --key ${KEY} --restrict-to-version CitizenFX --http-log; else ./rust-mumble --listen ${LISTEN} --http-listen ${HTTP_LISTEN} --http-user ${HTTP_USER} --http-password ${HTTP_PASSWORD} --restrict-to-version CitizenFX --http-log; fi"
+  },
+  "force_outgoing_ip": false,
+  "separate_port": false,
+  "features": [
+    "zumble"
+  ],
+  "docker_images": {
+    "ghcr.io/parkervcp/yolks:debian": "ghcr.io/parkervcp/yolks:debian"
+  },
+  "file_denylist": [],
+  "variables": [
+    {
+      "name": "Listen Port",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "LISTEN",
+      "default_value": "0.0.0.0:64738",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:30"
+      ]
+    },
+    {
+      "name": "HTTP Listen",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "HTTP_LISTEN",
+      "default_value": "0.0.0.0:8080",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:30"
+      ]
+    },
+    {
+      "name": "HTTP User",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "HTTP_USER",
+      "default_value": "admin",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:100"
+      ]
+    },
+    {
+      "name": "HTTP Password",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "HTTP_PASSWORD",
+      "default_value": "changeme",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:150"
+      ]
+    },
+    {
+      "name": "CERT",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "CERT",
+      "default_value": "cert.pem",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:30"
+      ]
+    },
+    {
+      "name": "KEY",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "KEY",
+      "default_value": "key.pem",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:30"
+      ]
+    },
+    {
+      "name": "Enable TLS",
+      "name_translations": {},
+      "description": null,
+      "description_translations": {},
+      "order": 0,
+      "env_variable": "ENABLE_TLS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "secret": false,
+      "rules": [
+        "required",
+        "string",
+        "max:6"
+      ]
+    }
+  ]
+}
