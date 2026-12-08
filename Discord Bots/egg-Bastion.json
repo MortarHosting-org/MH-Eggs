@@ -1,7 +1,7 @@
 {
   "uuid": "2a766bf4-bad8-4045-8cd8-7c9600970c5c",
   "name": "Bastion",
-  "description": "Bastion Discord bot v10.19.0 with Node.js 24 and bundled MongoDB 7.",
+  "description": "Bastion Discord bot v10.19.0 with Node.js 24 and bundled MongoDB 7.\r\n\r\n[MortarHosting egg v2.0.0]",
   "author": "contact@mortarhosting.org",
   "config": {
     "files": {},
@@ -20,7 +20,7 @@
     "installation": {
       "container": "node:24-bookworm",
       "entrypoint": "bash",
-      "content": "#!/bin/bash\n# Bastion v10.19.0 Installation Script\n# Server Files: /mnt/server\n\nset -euo pipefail\n\ncd /mnt/server\nmkdir -p /mnt/server\n\napt-get update\napt-get install -y --no-install-recommends ca-certificates curl unzip tar xz-utils build-essential python3 libcurl4 libgssapi-krb5-2 libldap-common libwrap0 libsasl2-2 libsasl2-modules libsasl2-modules-gssapi-mit openssl liblzma5\n\nREINSTALL=false\n\nif [ -d \"/mnt/server/mongodb-data\" ]; then\n    REINSTALL=true\nfi\n\nif [ -f \"/mnt/server/settings.yaml\" ]; then\n    cp /mnt/server/settings.yaml /tmp/bastion_settings.yaml\n    HAS_SETTINGS=true\nelse\n    HAS_SETTINGS=false\nfi\n\necho \"Cleaning previous Bastion application files...\"\nfind /mnt/server -mindepth 1 -maxdepth 1 \\\n    ! -name 'mongodb-data' \\\n    ! -name 'settings.yaml' \\\n    ! -name '.trash' \\\n    -exec rm -rf {} +\n\necho \"Downloading Bastion v10.19.0...\"\ncurl -fsSL \"https://github.com/TheBastionBot/Bastion/archive/refs/tags/v10.19.0.zip\" \\\n    -o /tmp/bastion-v10.19.0.zip\n\nrm -rf /tmp/bastion\nmkdir -p /tmp/bastion\nunzip -q /tmp/bastion-v10.19.0.zip -d /tmp/bastion\ncp -a /tmp/bastion/Bastion-10.19.0/. /mnt/server/\nrm -rf /tmp/bastion /tmp/bastion-v10.19.0.zip\n\necho \"Installing Bastion dependencies...\"\nnpm ci\n\necho \"Building Bastion...\"\nnpm run build\n\nif [ \"${HAS_SETTINGS}\" = \"true\" ]; then\n    mv /tmp/bastion_settings.yaml /mnt/server/settings.yaml\nelse\n    mv /mnt/server/settings.example.yaml /mnt/server/settings.yaml\nfi\n\necho \"Installing MongoDB 7.0.37...\"\nrm -rf /mnt/server/mongodb\nmkdir -p /mnt/server/mongodb\n\ncurl -fsSL \"https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-debian12-7.0.37.tgz\" \\\n    -o /tmp/mongodb-7.0.37.tgz\n\ntar -xzf /tmp/mongodb-7.0.37.tgz -C /tmp\ncp -a /tmp/mongodb-linux-x86_64-debian12-7.0.37/. /mnt/server/mongodb/\nrm -rf /tmp/mongodb-linux-x86_64-debian12-7.0.37 /tmp/mongodb-7.0.37.tgz\n\nmkdir -p /mnt/server/mongodb-data\nmkdir -p /mnt/server/logs\n\ncat > /mnt/server/start.sh <<'STARTSCRIPT'\n#!/bin/bash\nset -euo pipefail\n\ncd /home/container\n\nexport PATH=\"/home/container/mongodb/bin:${PATH}\"\n\necho \"-------------------------------------------------\"\necho \"BastionBot Installation\"\necho \"-------------------------------------------------\"\necho \"MongoDB Version:\"\nmongod --version | head -n 1\necho \"NodeJS Version:\"\nnode --version\necho \"-------------------------------------------------\"\n\nmkdir -p /home/container/mongodb-data /home/container/logs\n\nif pgrep -f \"/home/container/mongodb/bin/mongod\" >/dev/null 2>&1; then\n    echo \"MongoDB is already running.\"\nelse\n    echo \"Starting MongoDB...\"\n    mongod \\\n        --dbpath /home/container/mongodb-data \\\n        --bind_ip 127.0.0.1 \\\n        --port 27017 \\\n        --logpath /home/container/logs/mongodb.log \\\n        --fork\n\n    for i in {1..30}; do\n        if grep -q \"Waiting for connections\" /home/container/logs/mongodb.log 2>/dev/null; then\n            break\n        fi\n        sleep 1\n    done\nfi\n\nexport MONGO_URI=\"${MONGO_URI:-mongodb://127.0.0.1:27017/bastion}\"\n\necho \"-------------------------------------------------\"\necho \"BastionBot starting...\"\necho \"-------------------------------------------------\"\n\nexec ${STARTUP_CMD}\nSTARTSCRIPT\n\nchmod +x /mnt/server/start.sh\n\nrm -f /mnt/server/.env.example /mnt/server/.eslintrc.yml /mnt/server/.gitattributes \\\n    /mnt/server/.gitignore /mnt/server/bastion.cmd /mnt/server/bastion.sh\n\necho \"-----------------------------------------\"\necho \"Bastion v10.19.0 installation completed.\"\necho \"-----------------------------------------\"\n"
+      "content": "#!/bin/bash\n# Bastion v10.19.0 Installation Script\n# Server Files: /mnt/server\n\nset -euo pipefail\n\ncd /mnt/server\nmkdir -p /mnt/server\n\napt-get update\napt-get install -y --no-install-recommends ca-certificates curl unzip tar xz-utils build-essential python3 libcurl4 libgssapi-krb5-2 libldap-common libwrap0 libsasl2-2 libsasl2-modules libsasl2-modules-gssapi-mit openssl liblzma5\n\nREINSTALL=false\n\nif [ -d \"/mnt/server/mongodb-data\" ]; then\n    REINSTALL=true\nfi\n\nif [ -f \"/mnt/server/settings.yaml\" ]; then\n    cp /mnt/server/settings.yaml /tmp/bastion_settings.yaml\n    HAS_SETTINGS=true\nelse\n    HAS_SETTINGS=false\nfi\n\necho \"Cleaning previous Bastion application files...\"\nfind /mnt/server -mindepth 1 -maxdepth 1 \\\n    ! -name 'mongodb-data' \\\n    ! -name 'settings.yaml' \\\n    ! -name '.trash' \\\n    -exec rm -rf {} +\n\necho \"Downloading Bastion v10.19.0...\"\ncurl -fsSL --retry 5 --retry-delay 2 --connect-timeout 15 \"https://github.com/TheBastionBot/Bastion/archive/refs/tags/v10.19.0.zip\" \\\n    -o /tmp/bastion-v10.19.0.zip\n\nrm -rf /tmp/bastion\nmkdir -p /tmp/bastion\nunzip -q /tmp/bastion-v10.19.0.zip -d /tmp/bastion\ncp -a /tmp/bastion/Bastion-10.19.0/. /mnt/server/\nrm -rf /tmp/bastion /tmp/bastion-v10.19.0.zip\n\necho \"Installing Bastion dependencies...\"\nnpm ci --no-audit --no-fund\n\necho \"Building Bastion...\"\nnpm run build\n\nif [ \"${HAS_SETTINGS}\" = \"true\" ]; then\n    mv /tmp/bastion_settings.yaml /mnt/server/settings.yaml\nelse\n    mv /mnt/server/settings.example.yaml /mnt/server/settings.yaml\nfi\n\necho \"Installing MongoDB 7.0.37...\"\nrm -rf /mnt/server/mongodb\nmkdir -p /mnt/server/mongodb\n\ncurl -fsSL --retry 5 --retry-delay 2 --connect-timeout 15 \"https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-debian12-7.0.37.tgz\" \\\n    -o /tmp/mongodb-7.0.37.tgz\n\ntar -xzf /tmp/mongodb-7.0.37.tgz -C /tmp\ncp -a /tmp/mongodb-linux-x86_64-debian12-7.0.37/. /mnt/server/mongodb/\nrm -rf /tmp/mongodb-linux-x86_64-debian12-7.0.37 /tmp/mongodb-7.0.37.tgz\n\nmkdir -p /mnt/server/mongodb-data\nmkdir -p /mnt/server/logs\n\ncat > /mnt/server/start.sh <<'STARTSCRIPT'\n#!/bin/bash\nset -euo pipefail\n\ncd /home/container\n\nexport PATH=\"/home/container/mongodb/bin:${PATH}\"\n\necho \"-------------------------------------------------\"\necho \"BastionBot Installation\"\necho \"-------------------------------------------------\"\necho \"MongoDB Version:\"\nmongod --version | head -n 1\necho \"NodeJS Version:\"\nnode --version\necho \"-------------------------------------------------\"\n\nmkdir -p /home/container/mongodb-data /home/container/logs\n\nif pgrep -f \"/home/container/mongodb/bin/mongod\" >/dev/null 2>&1; then\n    echo \"MongoDB is already running.\"\nelse\n    echo \"Starting MongoDB...\"\n    mongod \\\n        --dbpath /home/container/mongodb-data \\\n        --bind_ip 127.0.0.1 \\\n        --port 27017 \\\n        --logpath /home/container/logs/mongodb.log \\\n        --fork\n\n    for i in {1..30}; do\n        if grep -q \"Waiting for connections\" /home/container/logs/mongodb.log 2>/dev/null; then\n            break\n        fi\n        sleep 1\n    done\nfi\n\nexport MONGO_URI=\"${MONGO_URI:-mongodb://127.0.0.1:27017/bastion}\"\n\necho \"-------------------------------------------------\"\necho \"BastionBot starting...\"\necho \"-------------------------------------------------\"\n\nexec ${STARTUP_CMD}\nSTARTSCRIPT\n\nchmod +x /mnt/server/start.sh\n\nrm -f /mnt/server/.env.example /mnt/server/.eslintrc.yml /mnt/server/.gitattributes \\\n    /mnt/server/.gitignore /mnt/server/bastion.cmd /mnt/server/bastion.sh\n\necho \"-----------------------------------------\"\necho \"Bastion v10.19.0 installation completed.\"\necho \"-----------------------------------------\"\n"
     }
   },
   "startup_commands": {
@@ -48,7 +48,7 @@
       "rules": [
         "required",
         "string",
-        "max:80"
+        "max:128"
       ]
     },
     {
@@ -82,7 +82,8 @@
       "rules": [
         "required",
         "string",
-        "max:128"
+        "max:256",
+        "regex:/^mongodb(\\+srv)?:\\/\\/[A-Za-z0-9._~:\\/?&=%@+,-]+$/"
       ]
     },
     {
@@ -149,8 +150,9 @@
       "secret": false,
       "rules": [
         "required",
-        "string",
-        "max:10"
+        "integer",
+        "min:1024",
+        "max:65535"
       ]
     },
     {

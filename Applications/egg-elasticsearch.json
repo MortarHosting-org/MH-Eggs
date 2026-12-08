@@ -1,13 +1,13 @@
 {
   "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL",
   "meta": {
-    "update_url": null,
-    "version": "PTDL_v2"
+    "version": "PTDL_v2",
+    "update_url": "https://raw.githubusercontent.com/MortarHosting-org/MH-Eggs/main/Applications/egg-elasticsearch.json"
   },
-  "exported_at": "2024-06-02T14:40:58+00:00",
+  "exported_at": "2026-12-08T02:49:04+00:00",
   "name": "Elasticsearch",
   "author": "contact@mortarhosting.org",
-  "description": "Elasticsearch is a distributed, RESTful search and analytics engine capable of addressing a growing number of use cases. As the heart of the Elastic Stack, it centrally stores your data for lightning fast search, fine‑tuned relevancy, and powerful analytics that scale with ease.",
+  "description": "Elasticsearch is a distributed, RESTful search and analytics engine capable of addressing a growing number of use cases. As the heart of the Elastic Stack, it centrally stores your data for lightning fast search, fine‑tuned relevancy, and powerful analytics that scale with ease.\r\n\r\n[MortarHosting egg v2.0.0]",
   "features": null,
   "docker_images": {
     "Debian Bookworm": "ghcr.io/ptero-eggs/yolks:debian_bookworm"
@@ -24,7 +24,7 @@
     "installation": {
       "container": "ghcr.io/ptero-eggs/installers:debian",
       "entrypoint": "bash",
-      "script": "#!/bin/bash\r\n# Elasticsearch Installation Script\r\n#\r\n# Server Files: /mnt/server\r\n\r\n## Install Requirements\r\n\r\ncd /mnt/server\r\n\r\n## Install Elasticsearch\r\nARCH=$([[ \"$(uname -m)\" == \"x86_64\" ]] && echo \"x86_64\" || echo \"aarch64\")\r\ncurl -sSL -o elasticsearch.tar.gz https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-$VERSION-linux-${ARCH}.tar.gz\r\n\r\ntar -zxf  elasticsearch.tar.gz --directory /mnt/server\r\nmv elasticsearch*/* /mnt/server\r\nrm  elasticsearch.tar.gz\r\nrm -R elasticsearch-*\r\n\r\n## Finish command\r\necho \"All done! Just start it up :)\""
+      "script": "#!/bin/bash\n# Elasticsearch install - MortarHosting egg v2.0.0\nset -eu\nexport DEBIAN_FRONTEND=noninteractive\nCURL=\"curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused --connect-timeout 15 --max-time 1800\"\ncommand -v curl >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates; }\nmkdir -p /mnt/server && cd /mnt/server\n\nARCH=\"$([ \"$(uname -m)\" = \"x86_64\" ] && echo x86_64 || echo aarch64)\"\nFILE=\"elasticsearch-${VERSION}-linux-${ARCH}.tar.gz\"\nURL=\"https://artifacts.elastic.co/downloads/elasticsearch/${FILE}\"\n\n$CURL \"$URL\" -o \"$FILE\"\n$CURL \"${URL}.sha512\" -o \"${FILE}.sha512\"\nsha512sum -c \"${FILE}.sha512\"\ntar -xzf \"$FILE\" --strip-components=1 -C /mnt/server\nrm -f \"$FILE\" \"${FILE}.sha512\"\necho \"[mh] installation complete\"\n"
     }
   },
   "variables": [
@@ -35,7 +35,7 @@
       "default_value": "single-node",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required",
+      "rules": "required|string|in:single-node,multi-node",
       "field_type": "text"
     },
     {
@@ -45,7 +45,7 @@
       "default_value": "9.6.0",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string|max:20",
+      "rules": "required|string|max:20|regex:/^[0-9]+\\.[0-9]+\\.[0-9]+$/",
       "field_type": "text"
     }
   ]

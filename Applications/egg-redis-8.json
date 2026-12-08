@@ -2,12 +2,12 @@
   "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
   "meta": {
     "version": "PTDL_v2",
-    "update_url": null
+    "update_url": "https://raw.githubusercontent.com/MortarHosting-org/MH-Eggs/main/Applications/egg-redis-8.json"
   },
-  "exported_at": "2025-10-03T14:09:30+02:00",
+  "exported_at": "2026-12-08T02:49:04+00:00",
   "name": "Redis-8",
   "author": "contact@mortarhosting.org",
-  "description": "Redis is an open source (BSD licensed), in-memory data structure store, used as a database, cache and message broker. It supports data structures such as strings, hashes, lists, sets, sorted sets with range queries, bitmaps, hyperloglogs, geospatial indexes with radius queries and streams.",
+  "description": "Redis is an open source (BSD licensed), in-memory data structure store, used as a database, cache and message broker. It supports data structures such as strings, hashes, lists, sets, sorted sets with range queries, bitmaps, hyperloglogs, geospatial indexes with radius queries and streams.\r\n\r\n[MortarHosting egg v2.0.0]",
   "features": null,
   "docker_images": {
     "Redis 8": "ghcr.io/ptero-eggs/yolks:redis_8"
@@ -22,7 +22,7 @@
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/ash\r\n# Redis Installation Script\r\n#\r\n# Server Files: /mnt/server\r\n\r\napk add --no-cache curl\r\n\r\nif [ ! -d /mnt/server ]; then\r\n    mkdir /mnt/server/\r\nfi\r\n\r\ncd /mnt/server/\r\n\r\nif [ ! -d /mnt/server/redis.conf ]; then\r\n    curl https://raw.githubusercontent.com/Ptero-Eggs/application-eggs/main/database/redis/redis-7/redis.conf -o redis.conf\r\nfi\r\n\r\nsleep 5\r\necho -e \"Install complete. Made this to not have issues.\"",
+      "script": "#!/bin/ash\n# Redis Installation Script\n#\n# Server Files: /mnt/server\n\napk add --no-cache curl\n\nif [ ! -d /mnt/server ]; then\n    mkdir /mnt/server/\nfi\n\ncd /mnt/server/\n\nif [ ! -d /mnt/server/redis.conf ]; then\n    curl -fsSL --retry 5 --retry-delay 2 --connect-timeout 15 https://raw.githubusercontent.com/Ptero-Eggs/application-eggs/main/database/redis/redis-7/redis.conf -o redis.conf\nfi\n\nsleep 5\necho -e \"Install complete. Made this to not have issues.\"",
       "container": "ghcr.io/ptero-eggs/installers:alpine",
       "entrypoint": "ash"
     }
@@ -30,12 +30,12 @@
   "variables": [
     {
       "name": "Redis Password",
-      "description": "The password redis should use to secure the server.",
+      "description": "The password redis should use to secure the server.\r\n\r\nSecurity: no default password - choose your own (12+ chars; letters, numbers and @ % + . _ - only).",
       "env_variable": "SERVER_PASSWORD",
-      "default_value": "P@55w0rd",
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string",
+      "rules": "required|string|min:12|max:128|regex:/^[A-Za-z0-9@%+._-]+$/",
       "field_type": "text"
     }
   ]

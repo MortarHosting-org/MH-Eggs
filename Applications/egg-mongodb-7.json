@@ -2,12 +2,12 @@
   "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
   "meta": {
     "version": "PTDL_v2",
-    "update_url": null
+    "update_url": "https://raw.githubusercontent.com/MortarHosting-org/MH-Eggs/main/Applications/egg-mongodb-7.json"
   },
-  "exported_at": "2024-02-02T10:25:08+01:00",
+  "exported_at": "2026-12-08T02:49:04+00:00",
   "name": "MongoDB 7",
   "author": "contact@mortarhosting.org",
-  "description": "MongoDB Server is a general purpose, document-based, distributed database built for modern application developers and for the cloud era.",
+  "description": "MongoDB Server is a general purpose, document-based, distributed database built for modern application developers and for the cloud era.\r\n\r\n[MortarHosting egg v2.0.0]",
   "features": null,
   "docker_images": {
     "MongoDB 7": "ghcr.io/ptero-eggs/yolks:mongodb_7"
@@ -22,7 +22,7 @@
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/bash \r\nif [ ! -d /mnt/server/ ]; then\r\n    mkdir -p /mnt/server/\r\nfi\r\n\r\ncd /mnt/server/\r\n\r\ncp /etc/mongod.conf.orig /mnt/server/mongod.conf\r\n\r\nmkdir mongodb logs\r\n\r\nmongod --port 27017 --dbpath /mnt/server/mongodb/ --logpath /mnt/server/logs/mongo.log --fork\r\n\r\nmongosh --eval \"db.getSiblingDB('admin').createUser({user: '${MONGO_USER}', pwd: '${MONGO_USER_PASS}', roles: ['root']})\"\r\n\r\nmongosh --eval \"db.getSiblingDB('admin').shutdownServer()\"\r\n\r\n## install end\r\necho \"-----------------------------------------\"\r\necho \"Installation completed...\"\r\necho \"-----------------------------------------\"",
+      "script": "#!/bin/bash \nif [ ! -d /mnt/server/ ]; then\n    mkdir -p /mnt/server/\nfi\n\ncd /mnt/server/\n\ncp /etc/mongod.conf.orig /mnt/server/mongod.conf\n\nmkdir -p mongodb logs\n\nmongod --port 27017 --dbpath /mnt/server/mongodb/ --logpath /mnt/server/logs/mongo.log --fork\n\nmongosh --eval \"db.getSiblingDB('admin').createUser({user: '${MONGO_USER}', pwd: '${MONGO_USER_PASS}', roles: ['root']})\"\n\nmongosh --eval \"db.getSiblingDB('admin').shutdownServer()\"\n\n## install end\necho \"-----------------------------------------\"\necho \"Installation completed...\"\necho \"-----------------------------------------\"",
       "container": "mongo:7-jammy",
       "entrypoint": "bash"
     }
@@ -35,17 +35,17 @@
       "default_value": "admin",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string",
+      "rules": "required|string|max:32|regex:/^[A-Za-z0-9_]+$/",
       "field_type": "text"
     },
     {
       "name": "Mongo Admin Password",
-      "description": "",
+      "description": "\r\n\r\nSecurity: no default password - choose your own (12+ chars; letters, numbers and @ % + . _ - only).",
       "env_variable": "MONGO_USER_PASS",
       "default_value": "",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string",
+      "rules": "required|string|min:12|max:64|regex:/^[A-Za-z0-9@%+._-]+$/",
       "field_type": "text"
     }
   ]

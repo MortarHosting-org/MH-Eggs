@@ -1,0 +1,14 @@
+name: validate-eggs
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly: catches image tags that disappear upstream
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/mh.py validate
+      - run: python3 tools/mh.py manifest && git diff --exit-code manifest.json
+      - run: python3 tools/mh.py images

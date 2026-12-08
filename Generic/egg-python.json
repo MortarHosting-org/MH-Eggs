@@ -1,7 +1,7 @@
 {
   "uuid": "ffe062b3-90b0-4e0b-a8e0-2990dab45603",
   "name": "python generic",
-  "description": "A Generic Python Egg for Pterodactyl\r\n\r\nTested with: https://github.com/Ispira/pixel-bot",
+  "description": "A Generic Python Egg for Pterodactyl\r\n\r\nTested with: https://github.com/Ispira/pixel-bot\r\n\r\n[MortarHosting egg v2.0.0]",
   "author": "contact@mortarhosting.org",
   "config": {
     "files": {},
@@ -20,7 +20,7 @@
     "installation": {
       "container": "python:3.13-slim-bookworm",
       "entrypoint": "bash",
-      "content": "#!/bin/bash\r\n# Python App Installation Script\r\n#\r\n# Server Files: /mnt/server\r\napt update\r\napt install -y git curl jq file unzip make gcc g++ libtool\r\n\r\nmkdir -p /mnt/server\r\ncd /mnt/server\r\n\r\nif [ \"${USER_UPLOAD}\" == \"true\" ] || [ \"${USER_UPLOAD}\" == \"1\" ]; then\r\n    echo -e \"assuming user knows what they are doing have a good day.\"\r\n    exit 0\r\nfi\r\n\r\n## add git ending if it's not on the address\r\nif [[ ${GIT_ADDRESS} != *.git ]]; then\r\n    GIT_ADDRESS=${GIT_ADDRESS}.git\r\nfi\r\n\r\nif [ -z \"${USERNAME}\" ] && [ -z \"${ACCESS_TOKEN}\" ]; then\r\n    echo -e \"using anon api call\"\r\nelse\r\n    GIT_ADDRESS=\"https://${USERNAME}:${ACCESS_TOKEN}@$(echo -e ${GIT_ADDRESS} | cut -d/ -f3-)\"\r\nfi\r\n\r\n## pull git python repo\r\nif [ \"$(ls -A /mnt/server)\" ]; then\r\n    echo -e \"/mnt/server directory is not empty.\"\r\n    if [ -d .git ]; then\r\n        echo -e \".git directory exists\"\r\n        if [ -f .git/config ]; then\r\n            echo -e \"loading info from git config\"\r\n            ORIGIN=$(git config --get remote.origin.url)\r\n        else\r\n            echo -e \"files found with no git config\"\r\n            echo -e \"closing out without touching things to not break anything\"\r\n            exit 10\r\n        fi\r\n    fi\r\n\r\n    if [ \"${ORIGIN}\" == \"${GIT_ADDRESS}\" ]; then\r\n        echo \"pulling latest from github\"\r\n        git pull\r\n    fi\r\nelse\r\n    echo -e \"/mnt/server is empty.\\ncloning files into repo\"\r\n    if [ -z ${BRANCH} ]; then\r\n        echo -e \"cloning default branch\"\r\n        git clone ${GIT_ADDRESS} .\r\n    else\r\n        echo -e \"cloning ${BRANCH}'\"\r\n        git clone --single-branch --branch ${BRANCH} ${GIT_ADDRESS} .\r\n    fi\r\n\r\nfi\r\n\r\nexport HOME=/mnt/server\r\n\r\necho \"Installing python requirements into folder\"\r\nif [[ ! -z ${PY_PACKAGES} ]]; then\r\n    pip install -U --prefix .local ${PY_PACKAGES}\r\nfi\r\n\r\nif [ -f /mnt/server/requirements.txt ]; then\r\n    pip install -U --prefix .local -r ${REQUIREMENTS_FILE}\r\nfi\r\n\r\necho -e \"install complete\"\r\nexit 0"
+      "content": "#!/bin/bash\n# Python app install\n# MortarHosting egg v2.0.0 - Server files: /mnt/server\nset -eu\nexport DEBIAN_FRONTEND=noninteractive\nCURL=\"curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused --connect-timeout 15 --max-time 900\"\n\n# install missing tools only (fast: no apt run when everything is already there)\nensure() {\n    local missing=\"\"\n    for t in \"$@\"; do command -v \"$t\" >/dev/null 2>&1 || missing=\"$missing $t\"; done\n    if [ -n \"$missing\" ]; then\n        apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates $missing\n    fi\n}\n\nmkdir -p /mnt/server\ncd /mnt/server\n\n# ---- optional git deploy: skipped when GIT_ADDRESS is empty or USER_UPLOAD is on ----\nif [ \"${USER_UPLOAD:-0}\" = \"true\" ] || [ \"${USER_UPLOAD:-0}\" = \"1\" ] || [ -z \"${GIT_ADDRESS:-}\" ]; then\n    echo \"[mh] git not used - upload your files with the file manager or SFTP.\"\nelse\n    ensure git\n    case \"${GIT_ADDRESS}\" in *.git) ;; *) GIT_ADDRESS=\"${GIT_ADDRESS}.git\" ;; esac\n    export GIT_TERMINAL_PROMPT=0\n    # credentials go through GIT_ASKPASS so they are never written to .git/config or the log\n    if [ -n \"${ACCESS_TOKEN:-}\" ]; then\n        ASKPASS=\"$(mktemp)\"\n        printf '#!/bin/sh\\ncase \"$1\" in Username*) printf \"%%s\" \"$GIT_AUTH_USER\";; *) printf \"%%s\" \"$GIT_AUTH_TOKEN\";; esac\\n' > \"$ASKPASS\"\n        chmod 700 \"$ASKPASS\"\n        export GIT_ASKPASS=\"$ASKPASS\" GIT_AUTH_USER=\"${USERNAME:-git}\" GIT_AUTH_TOKEN=\"${ACCESS_TOKEN}\"\n        trap 'rm -f \"$ASKPASS\"' EXIT\n    fi\n    if [ -d .git ]; then\n        echo \"[mh] repository found - updating\"\n        git pull --ff-only || echo \"[mh] warning: update failed, keeping current files\"\n    elif [ -z \"$(ls -A)\" ]; then\n        echo \"[mh] cloning ${GIT_ADDRESS}\"\n        if [ -n \"${BRANCH:-}\" ]; then\n            git clone --depth 1 --single-branch --branch \"${BRANCH}\" \"${GIT_ADDRESS}\" .\n        else\n            git clone --depth 1 \"${GIT_ADDRESS}\" .\n        fi\n    else\n        echo \"[mh] directory is not empty and not a git repository - files left untouched\"\n    fi\nfi\n\necho \"[mh] installation complete\"\n"
     }
   },
   "startup_commands": {
@@ -54,7 +54,9 @@
       "secret": false,
       "rules": [
         "nullable",
-        "string"
+        "string",
+        "max:512",
+        "regex:/^https?:\\/\\/[A-Za-z0-9._~:\\/%@+-]+$/"
       ]
     },
     {
@@ -70,7 +72,9 @@
       "secret": false,
       "rules": [
         "nullable",
-        "string"
+        "string",
+        "max:255",
+        "regex:/^[A-Za-z0-9._\\/-]*$/"
       ]
     },
     {
@@ -118,7 +122,9 @@
       "secret": false,
       "rules": [
         "required",
-        "string"
+        "string",
+        "max:128",
+        "regex:/^[A-Za-z0-9_.\\/][A-Za-z0-9._\\/-]*$/"
       ]
     },
     {
@@ -134,7 +140,9 @@
       "secret": false,
       "rules": [
         "nullable",
-        "string"
+        "string",
+        "max:512",
+        "regex:/^[A-Za-z0-9@\\/._~^=, :+-]*$/"
       ]
     },
     {
@@ -150,7 +158,9 @@
       "secret": false,
       "rules": [
         "nullable",
-        "string"
+        "string",
+        "max:128",
+        "regex:/^[A-Za-z0-9._@+-]*$/"
       ]
     },
     {
@@ -166,7 +176,8 @@
       "secret": false,
       "rules": [
         "nullable",
-        "string"
+        "string",
+        "max:512"
       ]
     },
     {
@@ -182,7 +193,9 @@
       "secret": false,
       "rules": [
         "required",
-        "string"
+        "string",
+        "max:128",
+        "regex:/^[A-Za-z0-9_.\\/][A-Za-z0-9._\\/-]*$/"
       ]
     }
   ]

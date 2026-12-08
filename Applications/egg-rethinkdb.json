@@ -2,12 +2,12 @@
   "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
   "meta": {
     "version": "PTDL_v2",
-    "update_url": null
+    "update_url": "https://raw.githubusercontent.com/MortarHosting-org/MH-Eggs/main/Applications/egg-rethinkdb.json"
   },
-  "exported_at": "2024-04-02T14:35:12+02:00",
+  "exported_at": "2026-12-08T02:49:04+00:00",
   "name": "rethinkdb",
   "author": "contact@mortarhosting.org",
-  "description": "The open-source database for the realtime web",
+  "description": "The open-source database for the realtime web\r\n\r\n[MortarHosting egg v2.0.0]",
   "features": null,
   "docker_images": {
     "Debian Bookworm": "ghcr.io/ptero-eggs/yolks:debian_bookworm"
@@ -22,7 +22,7 @@
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/bash\r\n\r\napt update\r\napt install -y wget tar binutils xz-utils\r\n\r\nARCH=$([[ \"$(uname -m)\" == \"x86_64\" ]] && echo \"amd64\" || echo \"arm64\")\r\n\r\nmkdir -p /mnt/server\r\n\r\ncd /tmp\r\nwget https://download.rethinkdb.com/repository/debian-bookworm/pool/r/rethinkdb/rethinkdb_${VERSION}~0bookworm_${ARCH}.deb -O rethinkdb.deb\r\n\r\nar xv rethinkdb.deb\r\n\r\ntar xvf data.tar.xz\r\n\r\nmv /tmp/usr/bin/rethinkdb /mnt/server\r\n\r\necho \"-----------------------------------------\"\r\necho \"Installation completed...\"\r\necho \"-----------------------------------------\"",
+      "script": "#!/bin/bash\n# RethinkDB install - MortarHosting egg v2.0.0\nset -eu\nexport DEBIAN_FRONTEND=noninteractive\nCURL=\"curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused --connect-timeout 15 --max-time 900\"\nfor t in curl ar xz; do\n    command -v \"$t\" >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates binutils xz-utils; break; }\ndone\n\nARCH=\"$([ \"$(uname -m)\" = \"x86_64\" ] && echo amd64 || echo arm64)\"\nmkdir -p /mnt/server\nrm -rf /tmp/rdb && mkdir -p /tmp/rdb && cd /tmp/rdb\n$CURL \"https://download.rethinkdb.com/repository/debian-bookworm/pool/r/rethinkdb/rethinkdb_${VERSION}~0bookworm_${ARCH}.deb\" -o rethinkdb.deb\nar x rethinkdb.deb\ntar -xf data.tar.xz ./usr/bin/rethinkdb\ninstall -m 755 usr/bin/rethinkdb /mnt/server/rethinkdb\nrm -rf /tmp/rdb\necho \"[mh] installation complete\"\n",
       "container": "ghcr.io/ptero-eggs/installers:debian",
       "entrypoint": "bash"
     }
@@ -35,7 +35,7 @@
       "default_value": "2.4.4",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string|max:20",
+      "rules": "required|string|max:20|regex:/^[0-9]+\\.[0-9]+\\.[0-9]+$/",
       "field_type": "text"
     },
     {
@@ -45,7 +45,7 @@
       "default_value": "25568",
       "user_viewable": true,
       "user_editable": false,
-      "rules": "required|string|max:10",
+      "rules": "required|integer|min:1024|max:65535",
       "field_type": "text"
     },
     {
@@ -55,7 +55,7 @@
       "default_value": "25569",
       "user_viewable": true,
       "user_editable": false,
-      "rules": "required|string|max:10",
+      "rules": "required|integer|min:1024|max:65535",
       "field_type": "text"
     }
   ]

@@ -1,7 +1,7 @@
 {
   "uuid": "70f13fda-d073-48de-a0d8-aa6315a6ec38",
   "name": "CorpBot",
-  "description": "A very clumsy python bot for discord \r\n\r\nhttps://github.com/corpnewt/CorpBot.py",
+  "description": "A very clumsy python bot for discord \r\n\r\nhttps://github.com/corpnewt/CorpBot.py\r\n\r\n[MortarHosting egg v2.0.0]",
   "author": "contact@mortarhosting.org",
   "config": {
     "files": {
@@ -41,7 +41,7 @@
     "installation": {
       "container": "python:3.8-slim-bookworm",
       "entrypoint": "bash",
-      "content": "#!/bin/bash\r\n# CoprBot Install Script\r\n#\r\n## create dir is it doesn't exist\r\nif [ ! -d /mnt/server/ ]; then\r\n    mkdir /mnt/server/\r\nfi\r\n\r\n## move to directory\r\ncd /mnt/server/\r\n\r\n## install deps\r\napt update\r\napt install -y git gcc curl\r\n\r\n## git clone \r\ngit clone https://github.com/corpnewt/CorpBot.py.git .\r\n\r\n## Modify Install.py to work properly in egg format\r\nmv Install.py Install.py.orig\r\nsed -n '/press enter to exit/q;p' Install.py.orig > Install.py\r\nsed -i 's/\"-U\"/\"-U\", \"--target\", \"\\/mnt\\/server\\/\"/g' Install.py\r\n\r\n## run Install.py script\r\npython Install.py\r\n\r\n## get config during install\r\nif [ ! -f /mnt/server/settings_dict.json ]; then\r\n    curl https://raw.githubusercontent.com/ptero-eggs/application-eggs/main/bots/discord/corpbot/settings_dict.json -o settings_dict.json\r\nfi\r\n\r\n\r\n## install end\r\necho \"-----------------------------------------\"\r\necho \"Installation completed...\"\r\necho \"-----------------------------------------\""
+      "content": "#!/bin/bash\n# CoprBot Install Script\n#\n## create dir is it doesn't exist\nif [ ! -d /mnt/server/ ]; then\n    mkdir /mnt/server/\nfi\n\n## move to directory\ncd /mnt/server/\n\n## install deps\napt-get update -qq\napt-get install -y -qq --no-install-recommends git gcc curl ca-certificates\n\n## git clone \ngit clone --depth 1 https://github.com/corpnewt/CorpBot.py.git .\n\n## Modify Install.py to work properly in egg format\nmv Install.py Install.py.orig\nsed -n '/press enter to exit/q;p' Install.py.orig > Install.py\nsed -i 's/\"-U\"/\"-U\", \"--target\", \"\\/mnt\\/server\\/\"/g' Install.py\n\n## run Install.py script\npython Install.py\n\n## get config during install\nif [ ! -f /mnt/server/settings_dict.json ]; then\n    curl -fsSL --retry 5 --retry-delay 2 --connect-timeout 15 https://raw.githubusercontent.com/ptero-eggs/application-eggs/main/bots/discord/corpbot/settings_dict.json -o settings_dict.json\nfi\n\n\n## install end\necho \"-----------------------------------------\"\necho \"Installation completed...\"\necho \"-----------------------------------------\""
     }
   },
   "startup_commands": {
@@ -68,7 +68,8 @@
       "secret": false,
       "rules": [
         "required",
-        "string"
+        "string",
+        "max:128"
       ]
     },
     {
@@ -84,7 +85,8 @@
       "secret": false,
       "rules": [
         "required",
-        "string"
+        "string",
+        "max:5"
       ]
     }
   ]

@@ -1,7 +1,7 @@
 {
   "uuid": "86cb11aa-9b30-4b2c-bbff-e4d6aaa8f5eb",
   "name": "Zumble FiveM",
-  "description": "Standalone Mumble voice server for FiveM using Zumble with HTTP API and CitizenFX client restriction.",
+  "description": "Standalone Mumble voice server for FiveM using Zumble with HTTP API and CitizenFX client restriction.\r\n\r\n[MortarHosting egg v2.0.0]",
   "author": "contact@mortarhosting.org",
   "config": {
     "files": {},
@@ -20,7 +20,7 @@
     "installation": {
       "container": "ghcr.io/ptero-eggs/installers:debian",
       "entrypoint": "bash",
-      "content": "#!/bin/bash\r\ncd /mnt/server || exit 1\r\n\r\necho \"Fetching latest Zumble release...\"\r\n\r\nLATEST=$(curl -s https://api.github.com/repos/AvarianKnight/rust-mumble/releases/latest \\\r\n| grep browser_download_url \\\r\n| grep linux-musl.zip\\\" \\\r\n| grep -v sha256 \\\r\n| cut -d '\"' -f 4)\r\n\r\nif [ -z \"$LATEST\" ]; then\r\n  echo \"Failed to fetch latest release.\"\r\n  exit 1\r\nfi\r\n\r\necho \"Downloading: $LATEST\"\r\n\r\ncurl -fL -o zumble.zip \"$LATEST\" || exit 1\r\n\r\necho \"Extracting...\"\r\n\r\napt update -y >/dev/null 2>&1\r\napt install -y unzip >/dev/null 2>&1\r\n\r\nunzip -o zumble.zip || exit 1\r\n\r\nchmod +x rust-mumble\r\n\r\nrm -f zumble.zip\r\n\r\necho \"Zumble installed.\""
+      "content": "#!/bin/bash\n# Zumble (rust-mumble) install - MortarHosting egg v2.0.0\nset -eu\nexport DEBIAN_FRONTEND=noninteractive\nCURL=\"curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused --connect-timeout 15 --max-time 600\"\nfor t in curl unzip sha256sum; do\n    command -v \"$t\" >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq --no-install-recommends curl unzip ca-certificates coreutils; break; }\ndone\ncd /mnt/server\n\nTAG=\"$(curl -fsSLI --retry 5 -o /dev/null -w '%{url_effective}' https://github.com/AvarianKnight/rust-mumble/releases/latest)\"\nTAG=\"${TAG##*/}\"\nFILE=\"rust-mumble_${TAG}_x86_64-unknown-linux-musl.zip\"\nBASE=\"https://github.com/AvarianKnight/rust-mumble/releases/download/${TAG}\"\necho \"[mh] downloading ${TAG}\"\n\n$CURL \"${BASE}/${FILE}\" -o zumble.zip\nif $CURL \"${BASE}/${FILE}.sha256sum\" -o zumble.sha256; then\n    # the published file names the original zip, so check the hash only\n    [ \"$(sha256sum zumble.zip | cut -d' ' -f1)\" = \"$(cut -d' ' -f1 zumble.sha256)\" ] || { echo \"[mh] checksum mismatch\"; exit 1; }\nelse\n    echo \"[mh] warning: no checksum published for this release\"\nfi\nunzip -o zumble.zip\nchmod +x rust-mumble\nrm -f zumble.zip zumble.sha256\necho \"[mh] installation complete\"\n"
     }
   },
   "startup_commands": {
@@ -50,7 +50,8 @@
       "rules": [
         "required",
         "string",
-        "max:30"
+        "max:64",
+        "regex:/^[0-9A-Fa-f.:\\[\\]]+$/"
       ]
     },
     {
@@ -67,7 +68,8 @@
       "rules": [
         "required",
         "string",
-        "max:30"
+        "max:64",
+        "regex:/^[0-9A-Fa-f.:\\[\\]]+$/"
       ]
     },
     {
@@ -84,24 +86,27 @@
       "rules": [
         "required",
         "string",
-        "max:100"
+        "max:64",
+        "regex:/^[A-Za-z0-9_.-]+$/"
       ]
     },
     {
       "name": "HTTP Password",
       "name_translations": {},
-      "description": null,
+      "description": "\r\n\r\nSecurity: no default password - choose your own (12+ chars; letters, numbers and @ % + . _ - only).",
       "description_translations": {},
       "order": 0,
       "env_variable": "HTTP_PASSWORD",
-      "default_value": "changeme",
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "secret": false,
       "rules": [
         "required",
         "string",
-        "max:150"
+        "min:12",
+        "max:128",
+        "regex:/^[A-Za-z0-9@%+._-]+$/"
       ]
     },
     {
@@ -118,7 +123,8 @@
       "rules": [
         "required",
         "string",
-        "max:30"
+        "max:64",
+        "regex:/^[A-Za-z0-9_.\\/][A-Za-z0-9._\\/-]*$/"
       ]
     },
     {
@@ -135,7 +141,8 @@
       "rules": [
         "required",
         "string",
-        "max:30"
+        "max:64",
+        "regex:/^[A-Za-z0-9_.\\/][A-Za-z0-9._\\/-]*$/"
       ]
     },
     {
@@ -152,7 +159,7 @@
       "rules": [
         "required",
         "string",
-        "max:6"
+        "in:true,false"
       ]
     }
   ]

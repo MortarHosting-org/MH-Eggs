@@ -2,12 +2,12 @@
   "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
   "meta": {
     "version": "PTDL_v2",
-    "update_url": null
+    "update_url": "https://raw.githubusercontent.com/MortarHosting-org/MH-Eggs/main/Applications/egg-mariadb.json"
   },
-  "exported_at": "2025-07-04T08:38:00+00:00",
+  "exported_at": "2026-12-08T02:49:04+00:00",
   "name": "MariaDB",
   "author": "contact@mortarhosting.org",
-  "description": "MariaDB is a community-developed, commercially supported fork of the MySQL relational database management system, intended to remain free and open-source software under the GNU General Public.",
+  "description": "MariaDB is a community-developed, commercially supported fork of the MySQL relational database management system, intended to remain free and open-source software under the GNU General Public.\r\n\r\n[MortarHosting egg v2.0.0]",
   "features": null,
   "docker_images": {
     "MariaDB 12.0": "ghcr.io/ptero-eggs/yolks:mariadb_12.0",
@@ -27,7 +27,7 @@
   },
   "scripts": {
     "installation": {
-      "script": "# Nothing here - All the magic is in the entrypoint.sh\r\necho \"Installation complete\"",
+      "script": "# Nothing here - All the magic is in the entrypoint.sh\necho \"Installation complete\"",
       "container": "alpine",
       "entrypoint": "ash"
     }
