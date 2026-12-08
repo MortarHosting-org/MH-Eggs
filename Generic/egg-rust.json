@@ -2,7 +2,7 @@
   "uuid": "7ed775ca-415a-48f1-9172-b91c2c320cb2",
   "name": "rust generic",
   "description": "Creates a container that runs rust with cargo.",
-  "author": "ethan@ethancoward.dev",
+  "author": "contact@mortarhosting.org",
   "config": {
     "files": {},
     "startup": {
@@ -30,10 +30,9 @@
   "separate_port": false,
   "features": [],
   "docker_images": {
-    "ghcr.io/ptero-eggs/yolks:rust_latest": "ghcr.io/ptero-eggs/yolks:rust_latest",
-    "ghcr.io/ptero-eggs/yolks:rust_1.60": "ghcr.io/ptero-eggs/yolks:rust_1.60",
-    "ghcr.io/ptero-eggs/yolks:rust_1.56": "ghcr.io/ptero-eggs/yolks:rust_1.56",
-    "ghcr.io/ptero-eggs/yolks:rust_1.31": "ghcr.io/ptero-eggs/yolks:rust_1.31"
+    "Rust Latest": "ghcr.io/ptero-eggs/yolks:rust_latest",
+    "Rust 1.60": "ghcr.io/ptero-eggs/yolks:rust_1.60",
+    "Rust 1.56": "ghcr.io/ptero-eggs/yolks:rust_1.56"
   },
   "file_denylist": [],
   "variables": [

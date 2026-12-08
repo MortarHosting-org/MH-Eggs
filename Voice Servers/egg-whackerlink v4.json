@@ -2,7 +2,7 @@
   "uuid": "d6380051-a3b8-4fea-8096-cb6d9fad6a41",
   "name": "WhackerLink V4",
   "description": "WhackerLink V4 radio server running on .NET 8 with support for WhackerLink Bridge, DVM integration, and the DVM vocoder.",
-  "author": "deputyryan32@gmail.com",
+  "author": "contact@mortarhosting.org",
   "config": {
     "files": {},
     "startup": {
@@ -30,7 +30,7 @@
   "separate_port": false,
   "features": [],
   "docker_images": {
-    "ghcr.io/parkervcp/yolks:dotnet_8": "ghcr.io/parkervcp/yolks:dotnet_8"
+    ".NET 8": "ghcr.io/ptero-eggs/yolks:dotnet_8"
   },
   "file_denylist": [],
   "variables": []

@@ -2,7 +2,7 @@
   "uuid": "2a766bf4-bad8-4045-8cd8-7c9600970c5c",
   "name": "Bastion",
   "description": "Bastion Discord bot v10.19.0 with Node.js 24 and bundled MongoDB 7.",
-  "author": "parker@parkervcp.com",
+  "author": "contact@mortarhosting.org",
   "config": {
     "files": {},
     "startup": {

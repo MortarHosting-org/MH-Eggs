@@ -2,7 +2,7 @@
   "uuid": "70f13fda-d073-48de-a0d8-aa6315a6ec38",
   "name": "CorpBot",
   "description": "A very clumsy python bot for discord \r\n\r\nhttps://github.com/corpnewt/CorpBot.py",
-  "author": "parker@parkervcp.com",
+  "author": "contact@mortarhosting.org",
   "config": {
     "files": {
       "settings_dict.json": {
@@ -51,7 +51,7 @@
   "separate_port": false,
   "features": [],
   "docker_images": {
-    "ghcr.io/ptero-eggs/yolks:python_3.8": "ghcr.io/ptero-eggs/yolks:python_3.8"
+    "Python 3.8": "ghcr.io/ptero-eggs/yolks:python_3.8"
   },
   "file_denylist": [],
   "variables": [
